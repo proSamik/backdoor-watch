@@ -46,7 +46,7 @@ function runScanner(opts) {
   const dir = path.join(PKG_ROOT, 'scanners');
   let r;
   if (PLAT === 'win32') r = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', path.join(dir, 'windows.ps1')], { env, encoding: 'utf8', maxBuffer: 64 << 20, windowsHide: true });
-  else if (PLAT === 'darwin') r = spawnSync('/bin/bash', [path.join(dir, 'macos.sh')], { env, encoding: 'utf8', maxBuffer: 64 << 20 });
+  else if (PLAT === 'darwin') r = runDetachedMac(path.join(dir, 'macos.sh'), env);
   else if (PLAT === 'linux') r = spawnSync('/bin/bash', [path.join(dir, 'linux.sh')], { env, encoding: 'utf8', maxBuffer: 64 << 20 });
   else { console.error(`Unsupported platform: ${PLAT}`); process.exit(3); }
   if (r.error) { console.error('Scanner failed to start:', r.error.message); process.exit(3); }
@@ -59,6 +59,26 @@ function runScanner(opts) {
     else if (SEVS.includes(sev) && !findings.has(key)) findings.set(key, { severity: sev, key, message: msg });
   }
   return { findings: [...findings.values()], context };
+}
+
+// macOS: a process started by Node inherits Node's missing "Local Network" permission, which hides every
+// TCP socket from netstat and blocks the LAN sweep. Run the scanner as its own launchd job instead.
+function runDetachedMac(script, env) {
+  mkdirp(STATE);
+  const id = `bw.scan.${process.pid}.${Date.now()}`;
+  const out = path.join(STATE, `.${id}.out`), done = out + '.done';
+  const q = (v) => "'" + String(v).replace(/'/g, "'\\''") + "'";
+  const vars = ['BW_WINDOW_HOURS', 'BW_NO_LAN'].filter((k) => env[k]).map((k) => `${k}=${q(env[k])}`).join(' ');
+  // launchd restarts submitted jobs when they exit, so write atomically and then idle until removed.
+  const cmd = `${vars} HOME=${q(HOME)} /bin/bash ${q(script)} > ${q(out + '.tmp')} 2>/dev/null; mv ${q(out + '.tmp')} ${q(out)}; touch ${q(done)}; exec /bin/sleep 3600`;
+  const sub = spawnSync('launchctl', ['submit', '-l', id, '--', '/bin/bash', '-c', cmd], { encoding: 'utf8' });
+  const cleanup = () => { spawnSync('launchctl', ['remove', id]); for (const f of [out, done, out + '.tmp']) fs.rmSync(f, { force: true }); };
+  if (sub.status !== 0) { cleanup(); return spawnSync('/bin/bash', [script], { env, encoding: 'utf8', maxBuffer: 64 << 20 }); }
+  const deadline = Date.now() + 10 * 60 * 1000;
+  while (!fs.existsSync(done) && Date.now() < deadline) spawnSync('/bin/sleep', ['1']);
+  const stdout = fs.existsSync(out) ? fs.readFileSync(out, 'utf8') : '';
+  cleanup();
+  return { stdout, status: 0 };
 }
 
 function scan(opts) {

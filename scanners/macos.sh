@@ -35,8 +35,9 @@ else
   # (lsof without root sees only this user's sockets).
   c note "netstat returned no sockets (Local Network privacy?); using lsof, which shows only this user's processes"
   dot() { local a="$1"; a="${a#[}"; a="${a/]:/:}"; echo "${a%:*}.${a##*:}"; }
-  LISTEN=$(lsof -nP +c 0 -iTCP -sTCP:LISTEN 2>/dev/null | awk 'NR>1{print $1, $2, $9}' | while read -r n pid a; do echo "$(dot "$a") ${n%% (*}:$pid"; done | sort -u)
-  ESTAB=$(lsof -nP +c 0 -iTCP -sTCP:ESTABLISHED 2>/dev/null | awk 'NR>1{print $1, $2, $9}' | while read -r n pid a; do echo "$(dot "${a%%->*}") $(dot "${a##*->}") $n:$pid"; done | sort -u)
+  lsof_rows() { lsof -nP -iTCP -sTCP:"$1" -Fpcn 2>/dev/null | awk '/^p/{p=substr($0,2)} /^c/{c=substr($0,2); gsub(/ /,"_",c)} /^n/{print c, p, substr($0,2)}'; }
+  LISTEN=$(lsof_rows LISTEN | while read -r n pid a; do echo "$(dot "$a") $n:$pid"; done | sort -u)
+  ESTAB=$(lsof_rows ESTABLISHED | while read -r n pid a; do echo "$(dot "${a%%->*}") $(dot "${a##*->}") $n:$pid"; done | sort -u)
 fi
 lport() { echo "${1##*.}"; }; lhost() { echo "${1%.*}"; }
 
@@ -56,7 +57,7 @@ done
 RAT='TeamViewer|AnyDesk|RustDesk|Splashtop|LogMeIn|ScreenConnect|ConnectWise|GoToMyPC|RemotePC|remoting_host|ngrok|cloudflared|tailscaled|zerotier-one|frpc|chisel|bore |localtonet|playit|Parsec.app|NoMachine|nxserver|x11vnc|meterpreter'
 ps -axo pid=,comm= | while read -r pid exe; do
   case "$exe" in /System/*) continue;; esac
-  bin=$(basename "$exe"); echo "$bin " | grep -qE "^($RAT)" || continue
+  bin=$(basename -- "$exe"); echo "$bin " | grep -qE "^($RAT)" || continue
   cmd=$(ps -o command= -p "$pid" 2>/dev/null); ext=$(ext_conns_of_pid "$pid")
   f EXTERNAL "tool:$bin" "Remote-access/tunnel tool running: $bin (pid $pid), outside peers: ${ext:-not visible (QUIC/UDP or idle)}. Cmd: $(echo "$cmd" | cut -c1-120)"
 done
@@ -99,7 +100,7 @@ fi
 echo "$LISTEN" | while read -r addr proc; do
   h=$(lhost "$addr"); p=$(lport "$addr")
   case "$h" in 127.*|::1|fe80*) continue;; esac
-  pid="${proc##*:}"; exe=$(ps -o comm= -p "$pid" 2>/dev/null); n=$(basename "${exe:-${proc%%:*}}")
+  pid="${proc##*:}"; exe=$(ps -o comm= -p "$pid" 2>/dev/null); n=$(basename -- "${exe:-${proc%%:*}}")
   case "$p" in 22) d=" [SSH remote login]";; 5900) d=" [Screen Sharing/VNC]";; 3283) d=" [Apple Remote Desktop]";; 445) d=" [SMB file sharing]";; 548) d=" [AFP file sharing]";; 3031) d=" [Remote Apple Events]";; *) d="";; esac
   s=$( [ -e "$exe" ] && signer "$exe" || echo "?")
   if [ -n "$PUBLIC_IF" ]; then f EXTERNAL "listen:$n:$p" "Port $p is open on a PUBLIC IP ($PUBLIC_IF): $n ($s)$d"
