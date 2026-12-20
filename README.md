@@ -1,3 +1,17 @@
+<p align="center"><img src="https://raw.githubusercontent.com/proSamik/backdoor-watch/main/docs/images/banner.jpg" alt="backdoor-watch: a cute owl with a magnifying glass inspecting a home network of router, phone and laptop. Who can get into your computer? Scans every 6 hours on macOS, Linux and Windows."></p>
+
+<p align="center">
+  <a href="https://github.com/proSamik/backdoor-watch/stargazers"><img src="https://img.shields.io/github/stars/proSamik/backdoor-watch?style=social&label=Star%20this%20repo" alt="Star this repo on GitHub"></a>
+  &nbsp;
+  <a href="https://www.npmjs.com/package/backdoor-watch"><img src="https://img.shields.io/npm/v/backdoor-watch?color=2ea44f&label=npm" alt="npm version"></a>
+  &nbsp;
+  <a href="https://www.npmjs.com/package/backdoor-watch"><img src="https://img.shields.io/npm/dm/backdoor-watch?color=555" alt="npm downloads"></a>
+  &nbsp;
+  <img src="https://img.shields.io/badge/macOS%20%7C%20Linux%20%7C%20Windows-read--only-444" alt="macOS, Linux and Windows, read-only">
+  &nbsp;
+  <a href="https://github.com/sponsors/prosamik"><img src="https://img.shields.io/badge/Sponsor-%E2%9D%A4-db61a2?logo=githubsponsors&logoColor=white" alt="Sponsor on GitHub"></a>
+</p>
+
 # backdoor-watch
 
 backdoor-watch is a read-only security scan for **macOS, Linux and Windows**. It looks for anything that could let someone outside your network into your files, your devices, your camera, microphone or screen.
