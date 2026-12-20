@@ -177,7 +177,10 @@ function schedule(opts) {
   if (opts.webhook) cfg.webhook = opts.webhook;
   if (opts.notify) cfg.notify = opts.notify; // all | external
   saveConfig(cfg);
-  const cli = installApp(), node = process.execPath;
+  const cli = installApp();
+  // Prefer the stable `node` on PATH (e.g. /opt/homebrew/bin/node) over a versioned Cellar path that breaks on upgrade.
+  let node = process.execPath;
+  if (PLAT !== 'win32') { const w = spawnSync('/bin/sh', ['-c', 'command -v node'], { encoding: 'utf8' }); const p = (w.stdout || '').trim(); if (p && p.startsWith('/')) node = p; }
   if (PLAT === 'win32') {
     const tr = `"${node}" "${cli}" scan --cron`;
     const r = spawnSync('schtasks.exe', ['/Create', '/F', '/SC', 'HOURLY', '/MO', String(hours), '/TN', 'backdoor-watch', '/TR', tr], { encoding: 'utf8' });
