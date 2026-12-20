@@ -1,0 +1,47 @@
+{
+  "name": "backdoor-watch",
+  "version": "1.0.0",
+  "description": "Read-only security scan for macOS, Linux and Windows: finds open ports, remote-access tools, tunnels, backdoors, persistence and camera/mic/screen use, ranks them by whether the outside internet can reach in, and alerts you every 6 hours.",
+  "bin": {
+    "backdoor-watch": "bin/cli.js"
+  },
+  "files": [
+    "bin/",
+    "scanners/",
+    "skills/",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=16"
+  },
+  "os": [
+    "darwin",
+    "linux",
+    "win32"
+  ],
+  "scripts": {
+    "scan": "node bin/cli.js scan"
+  },
+  "keywords": [
+    "security",
+    "backdoor",
+    "malware",
+    "remote-access",
+    "port-scan",
+    "camera",
+    "microphone",
+    "persistence",
+    "audit",
+    "cron",
+    "claude-code",
+    "skill"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/proSamik/backdoor-watch.git"
+  },
+  "homepage": "https://github.com/proSamik/backdoor-watch#readme",
+  "bugs": "https://github.com/proSamik/backdoor-watch/issues",
+  "license": "MIT"
+}
