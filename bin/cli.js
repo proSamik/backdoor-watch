@@ -202,7 +202,10 @@ function schedule(opts) {
   let node = process.execPath;
   if (PLAT !== 'win32') { const w = spawnSync('/bin/sh', ['-c', 'command -v node'], { encoding: 'utf8' }); const p = (w.stdout || '').trim(); if (p && p.startsWith('/')) node = p; }
   if (PLAT === 'win32') {
-    const tr = `"${node}" "${cli}" scan --cron`;
+    // Run through a hidden wscript launcher so no console window flashes on the desktop every N hours.
+    const vbs = path.join(APP, 'run-hidden.vbs');
+    fs.writeFileSync(vbs, `CreateObject("WScript.Shell").Run """${node}"" ""${cli}"" scan --cron", 0, True\r\n`);
+    const tr = `wscript.exe //B //Nologo "${vbs}"`;
     const r = spawnSync('schtasks.exe', ['/Create', '/F', '/SC', 'HOURLY', '/MO', String(hours), '/TN', 'backdoor-watch', '/TR', tr], { encoding: 'utf8' });
     if (r.status !== 0) { console.error(r.stderr || r.stdout); process.exit(1); }
     console.log(`Scheduled task "backdoor-watch" runs every ${hours}h as ${os.userInfo().username}.`);

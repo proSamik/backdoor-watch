@@ -23,6 +23,61 @@ npx backdoor-watch scan                 # scan now
 npx backdoor-watch schedule --every 6   # scan every 6 hours and notify
 ```
 
+## Install from scratch
+
+backdoor-watch needs **Node.js 16 or newer**. That's all. It has no npm dependencies, and the scanners use tools already built into each OS.
+
+Check what you have:
+
+```bash
+node -v    # needs v16+;  "command not found" means install it below
+```
+
+**macOS**
+
+```bash
+# Option A: official installer from https://nodejs.org (LTS .pkg)
+# Option B: Homebrew (install Homebrew first from https://brew.sh if you don't have it)
+brew install node
+brew install nmap        # optional: faster, more complete LAN device sweep
+```
+
+**Linux (Debian / Ubuntu)**
+
+```bash
+sudo apt update && sudo apt install -y nodejs npm   # or newer: https://github.com/nodesource/distributions
+sudo apt install -y nmap                            # optional
+# Fedora: sudo dnf install nodejs nmap     Arch: sudo pacman -S nodejs npm nmap
+```
+
+**Windows** (PowerShell)
+
+```powershell
+winget install OpenJS.NodeJS.LTS     # or the installer from https://nodejs.org
+# then open a NEW terminal so `node` and `npx` are on PATH
+```
+
+Then, on any OS:
+
+```bash
+npx backdoor-watch scan                  # first scan (takes 5-70 s)
+npx backdoor-watch accept                # after reading the report, mark everything that's yours as expected
+npx backdoor-watch schedule --every 6    # scan every 6 hours and notify on anything new
+npx backdoor-watch install-skill         # optional: Claude Code skill
+```
+
+For a fuller view:
+- **Linux:** run `sudo npx backdoor-watch scan` to see other users' processes, firewall rules and root's SSH keys.
+- **Windows:** open PowerShell as **Administrator** to see Defender exclusions.
+- **macOS:** give Full Disk Access to your terminal (and to `/usr/sbin/cron` for scheduled scans) so the scan can list camera/mic permissions.
+
+No Node at all and can't install it? Run the scanner on its own; it prints one finding per line:
+- macOS: `bash scanners/macos.sh`
+- Linux: `bash scanners/linux.sh`
+- Windows: `powershell -ExecutionPolicy Bypass -File scanners\windows.ps1`
+
+Without Node you get no reports, acknowledgements or notifications.
+
 ## What it checks
 
 | Area | macOS | Linux | Windows |
@@ -89,6 +144,14 @@ Then ask Claude: *"check my computer for backdoors"*.
 - **macOS:** reading the list of camera/mic permission grants needs Full Disk Access. For scheduled scans, grant it to `/usr/sbin/cron`, then reboot.
 - **Network sweep:** it only runs on private networks (192.168.x / 10.x), never from public servers. It touches only your local /24.
 - **Inside vs outside:** a scan from inside your network can't prove what the internet can reach. Probe your public IP from an outside machine to confirm.
+
+## Tested on
+
+| Platform | Scan time | What was tested |
+|---|---|---|
+| **macOS** 27 (Apple Silicon), Node 26 | about 70 s with the LAN sweep | scan, accept, a scheduled run from cron, notifications |
+| **Ubuntu** server with a public IP, Node 18 | about 3 s | user and sudo scans, a real cron run, alert to syslog, removing the schedule |
+| **Windows** 11 (ARM), Node 26 LTS | about 10 s | scan, accept, a Task Scheduler run with no console window, toast in Action Center |
 
 ## License
 

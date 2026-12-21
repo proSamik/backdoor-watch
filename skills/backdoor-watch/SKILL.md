@@ -19,6 +19,17 @@ Run it with `npx -y backdoor-watch <command>`, or `backdoor-watch <command>` if 
 
 Each finding has a stable key. A finding the user has not acknowledged is marked ★ (new) and triggers a notification.
 
+## Before the first scan: prerequisites
+
+Check `node -v`. backdoor-watch needs Node.js 16 or newer and nothing else. If Node is missing, tell the user and, with their OK, install it:
+- macOS: `brew install node`, or the LTS .pkg from nodejs.org if Homebrew is missing (Homebrew itself comes from https://brew.sh)
+- Debian/Ubuntu: `sudo apt install -y nodejs npm`
+- Fedora: `sudo dnf install nodejs`
+- Arch: `sudo pacman -S nodejs npm`
+- Windows: `winget install OpenJS.NodeJS.LTS`, then a new terminal
+
+`nmap` is optional on macOS and Linux; it makes the LAN sweep faster and more complete. If Node truly cannot be installed, run the scanner directly: `bash scanners/macos.sh`, `bash scanners/linux.sh` or `powershell -ExecutionPolicy Bypass -File scanners\windows.ps1` from the package or repo. That prints `SEVERITY|key|message` lines, without reports, acknowledgements or notifications.
+
 ## Workflow
 
 1. **Scan**: `npx -y backdoor-watch scan --json` and parse the JSON. The fields are `counts`, `findings[] {severity, key, message, new}` and `context[]` (notes plus current outbound connections). A full macOS scan takes about 1 minute (LAN sweep included); Linux and Windows take a few seconds. Use `--no-lan` to skip the network sweep.
