@@ -3,6 +3,8 @@
 <p align="center">
   <a href="https://github.com/proSamik/backdoor-watch/stargazers"><img src="https://img.shields.io/github/stars/proSamik/backdoor-watch?style=social&label=Star%20this%20repo" alt="Star this repo on GitHub"></a>
   &nbsp;
+  <img src="https://visitor-badge.laobi.icu/badge?page_id=proSamik.backdoor-watch&left_text=Page%20views" alt="Page views">
+  &nbsp;
   <a href="https://www.npmjs.com/package/backdoor-watch"><img src="https://img.shields.io/npm/v/backdoor-watch?color=2ea44f&label=npm" alt="npm version"></a>
   &nbsp;
   <a href="https://www.npmjs.com/package/backdoor-watch"><img src="https://img.shields.io/npm/dm/backdoor-watch?color=555" alt="npm downloads"></a>
