@@ -1,6 +1,6 @@
 {
   "name": "backdoor-watch",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Read-only security scan for macOS, Linux and Windows: finds open ports, remote-access tools, tunnels, backdoors, persistence and camera/mic/screen use, ranks them by whether the outside internet can reach in, and alerts you every 6 hours.",
   "bin": {
     "backdoor-watch": "bin/cli.js"
